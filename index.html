@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doodle - Search & Web Index</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="search-container">
+        <img src="doodle.png" alt="Doodle Logo" class="logo">
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search Doodle or filter top 100 pages..." onkeyup="filterIndex()">
+        </div>
+
+        <div class="button-group">
+            <button class="btn btn-primary" onclick="performSearch()">Search</button>
+            <a href="webindex.html" class="btn">Web Index</a>
+        </div>
+    </div>
+
+    <div class="index-container">
+        <div class="index-header">
+            <h2>Doodle Web Index — Top 100 Pages</h2>
+            <span class="index-count" id="resultCount">Showing 100 sites</span>
+        </div>
+        
+        <div class="index-grid" id="indexGrid"></div>
+    </div>
+
+    <script src="index-data.js"></script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background-color: #ffffff;
+    color: #000000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 25px 15px;
+    font-size: 13px;
+}
+
+/* Main Search Area */
+.search-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 550px;
+    margin-bottom: 28px;
+}
+
+.logo {
+    max-width: 276px;
+    height: auto;
+    margin-bottom: 16px;
+    user-select: none;
+}
+
+.search-box {
+    width: 100%;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.search-input {
+    width: 100%;
+    max-width: 460px;
+    padding: 4px 6px;
+    font-size: 16px;
+    font-family: Arial, sans-serif;
+    border: 1px solid #7f9db9;
+    border-top-color: #555555;
+    border-left-color: #555555;
+    border-radius: 0;
+    background: #ffffff;
+    outline: none;
+}
+
+.search-input:focus {
+    border-color: #3366cc;
+}
+
+/* Classic Beveled Buttons */
+.button-group {
+    display: flex;
+    gap: 8px;
+}
+
+.btn,
+.btn-primary {
+    display: inline-block;
+    text-decoration: none;
+    background-color: #f0f0f0;
+    background-image: linear-gradient(to bottom, #f8f8f8, #e1e1e1);
+    border: 1px solid #888888;
+    border-top-color: #cccccc;
+    border-left-color: #cccccc;
+    border-radius: 0;
+    color: #000000;
+    font-size: 13px;
+    font-weight: normal;
+    padding: 3px 12px;
+    cursor: pointer;
+}
+
+.btn:hover,
+.btn-primary:hover {
+    border-color: #555555;
+    background-image: linear-gradient(to bottom, #ffffff, #dcdcdc);
+}
+
+.btn:active,
+.btn-primary:active {
+    background: #dcdcdc;
+    border-top-color: #555555;
+    border-left-color: #555555;
+}
+
+/* Top Bar for webindex.html */
+.top-nav {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #3366cc;
+}
+
+.mini-logo {
+    height: 45px;
+    width: auto;
+}
+
+.nav-search {
+    flex: 1;
+    max-width: 420px;
+}
+
+.small-input {
+    padding: 3px 6px;
+    font-size: 14px;
+}
+
+/* Classic Google Directory / Index Box */
+.index-container {
+    width: 100%;
+    max-width: 960px;
+    background: #ffffff;
+    border: 1px solid #3366cc;
+    border-radius: 0;
+    padding: 0;
+}
+
+.index-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #e5ecf9;
+    border-top: 1px solid #3366cc;
+    border-bottom: 1px solid #b5c7de;
+    padding: 5px 10px;
+    margin-bottom: 10px;
+}
+
+.index-header h2 {
+    font-size: 14px;
+    font-weight: bold;
+    color: #000000;
+}
+
+.subtitle {
+    font-size: 11px;
+    color: #333333;
+    margin-top: 2px;
+}
+
+.index-count {
+    font-size: 12px;
+    color: #000000;
+}
+
+/* Category Bar on webindex.html */
+.category-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 12px 10px 12px;
+    border-bottom: 1px solid #cccccc;
+    margin-bottom: 10px;
+}
+
+.cat-pill {
+    background: none;
+    border: none;
+    padding: 2px 6px;
+    font-size: 12px;
+    color: #0000cc;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.cat-pill:hover {
+    color: #cc0000;
+}
+
+.cat-pill.active {
+    background-color: #3366cc;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* 4-Column Directory Grid */
+.index-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 6px 14px;
+    padding: 6px 12px 14px 12px;
+}
+
+.index-item {
+    display: flex;
+    align-items: baseline;
+    padding: 3px 4px;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.index-item:hover .site-title {
+    color: #cc0000;
+}
+
+.index-item:visited .site-title {
+    color: #551a8b;
+}
+
+.rank {
+    font-size: 12px;
+    color: #666666;
+    min-width: 28px;
+}
+
+.site-info {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.site-title {
+    color: #0000cc;
+    text-decoration: underline;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.site-category {
+    font-size: 11px;
+    color: #008000;
+}
+
+.no-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 20px;
+    color: #666666;
+}
+
