@@ -22,7 +22,7 @@
     <div class="results-container">
         <div class="index-header">
             <h2 id="searchStatus">Searching the World Wide Web...</h2>
-            <span class="index-count">No API Key Required</span>
+            <span class="index-count">Doodle Web Search</span>
         </div>
 
         <div id="externalSearchLinks" class="external-bar"></div>
@@ -38,9 +38,10 @@
         <p class="copyright">&copy; 2026 Doodle. Built by the Doodle Team.</p>
     </footer>
 
+    <script src="index-data.js"></script>
     <script>
         const params = new URLSearchParams(window.location.search);
-        const query = params.get("q") || "";
+        const query = (params.get("q") || "").trim();
         const input = document.getElementById("resultsSearchInput");
         const statusEl = document.getElementById("searchStatus");
         const resultsList = document.getElementById("webResultsList");
@@ -58,17 +59,38 @@
                 <a href="https://bing.com{encoded}" target="_blank">Bing</a>
                 <a href="https://brave.com{encoded}" target="_blank">Brave</a>
             `;
-            runFreeWebSearch(query);
+            runWebSearch(query);
         } else {
             statusEl.textContent = "Type something in the search box above.";
         }
 
-        async function runFreeWebSearch(q) {
+        async function runWebSearch(q) {
             let htmlOutput = "";
+            const lowerQ = q.toLowerCase();
 
+            // 1. Check matching sites from Doodle's own index first
+            if (typeof topPages !== "undefined") {
+                const indexMatches = topPages.filter(site =>
+                    site.name.toLowerCase().includes(lowerQ) ||
+                    site.url.toLowerCase().includes(lowerQ) ||
+                    site.cat.toLowerCase().includes(lowerQ)
+                );
+
+                indexMatches.slice(0, 3).forEach(site => {
+                    htmlOutput += `
+                        <div class="result-card">
+                            <a href="${site.url}" target="_blank" class="result-title">${site.name} — Official Site</a>
+                            <div class="result-url">${site.url} &bull; Doodle Index (${site.cat})</div>
+                            <p class="result-snippet">Verified top destination in the Doodle Web Index under ${site.cat}.</p>
+                        </div>
+                    `;
+                });
+            }
+
+            // 2. Fetch live results from DuckDuckGo Instant Answer API
             try {
-                // 1. DuckDuckGo Free Open API (No API Key)
-                const ddgRes = await fetch(`https://duckduckgo.com{encodeURIComponent(q)}&format=json&no_html=1&skip_disambig=1`);
+                const ddgUrl = "https://duckduckgo.com" + encodeURIComponent(q) + "&format=json&no_html=1&skip_disambig=1";
+                const ddgRes = await fetch(ddgUrl);
                 const ddgData = await ddgRes.json();
 
                 if (ddgData.AbstractText && ddgData.AbstractURL) {
@@ -81,8 +103,8 @@
                     `;
                 }
 
-                if (ddgData.RelatedTopics && ddgData.RelatedTopics.length > 0) {
-                    ddgData.RelatedTopics.slice(0, 6).forEach(topic => {
+                if (ddgData.RelatedTopics) {
+                    ddgData.RelatedTopics.slice(0, 5).forEach(topic => {
                         if (topic.Text && topic.FirstURL) {
                             const title = topic.Text.split(" - ")[0];
                             htmlOutput += `
@@ -97,29 +119,33 @@
                 }
             } catch (e) {}
 
+            // 3. Fetch live web articles from Wikipedia OpenSearch API
             try {
-                // 2. Wikipedia Free Open Search API (No API Key)
-                const wikiRes = await fetch(`https://wikipedia.org{encodeURIComponent(q)}&srlimit=10&format=json&origin=*`);
+                const wikiUrl = "https://wikipedia.org" + encodeURIComponent(q) + "&srlimit=10&format=json&origin=*";
+                const wikiRes = await fetch(wikiUrl);
                 const wikiData = await wikiRes.json();
 
-                wikiData.query.search.forEach(item => {
-                    const pageUrl = `https://wikipedia.org{encodeURIComponent(item.title.replace(/ /g, "_"))}`;
-                    htmlOutput += `
-                        <div class="result-card">
-                            <a href="${pageUrl}" target="_blank" class="result-title">${item.title}</a>
-                            <div class="result-url">${pageUrl}</div>
-                            <p class="result-snippet">${item.snippet}...</p>
-                        </div>
-                    `;
-                });
+                if (wikiData && wikiData.query && wikiData.query.search) {
+                    wikiData.query.search.forEach(item => {
+                        const pageSlug = encodeURIComponent(item.title.replace(/ /g, "_"));
+                        const pageUrl = "https://wikipedia.org" + pageSlug;
+                        htmlOutput += `
+                            <div class="result-card">
+                                <a href="${pageUrl}" target="_blank" class="result-title">${item.title}</a>
+                                <div class="result-url">${pageUrl}</div>
+                                <p class="result-snippet">${item.snippet}...</p>
+                            </div>
+                        `;
+                    });
+                }
             } catch (e) {}
 
-            statusEl.textContent = `Web results for "${q}"`;
+            statusEl.textContent = `Results for "${q}"`;
 
             if (htmlOutput) {
                 resultsList.innerHTML = htmlOutput;
             } else {
-                resultsList.innerHTML = `<p class="no-results">No instant summaries found for "${q}". Click any of the web search links above to view full results.</p>`;
+                resultsList.innerHTML = `<p class="no-results">No instant summaries found for "${q}". Use the full web search links above.</p>`;
             }
         }
     </script>
