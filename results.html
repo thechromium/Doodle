@@ -25,7 +25,6 @@
             <span class="index-count">Doodle Web Search</span>
         </div>
 
-        <div id="externalSearchLinks" class="external-bar"></div>
         <div id="webResultsList" class="results-list"></div>
     </div>
 
@@ -45,20 +44,11 @@
         const input = document.getElementById("resultsSearchInput");
         const statusEl = document.getElementById("searchStatus");
         const resultsList = document.getElementById("webResultsList");
-        const externalBar = document.getElementById("externalSearchLinks");
 
         input.value = query;
         document.title = query ? `${query} - Doodle Search` : "Doodle Search";
 
         if (query) {
-            const encoded = encodeURIComponent(query);
-            externalBar.innerHTML = `
-                <span>Search full web on:</span>
-                <a href="https://duckduckgo.com{encoded}" target="_blank">DuckDuckGo</a>
-                <a href="https://google.com{encoded}" target="_blank">Google</a>
-                <a href="https://bing.com{encoded}" target="_blank">Bing</a>
-                <a href="https://brave.com{encoded}" target="_blank">Brave</a>
-            `;
             runWebSearch(query);
         } else {
             statusEl.textContent = "Type something in the search box above.";
@@ -68,7 +58,7 @@
             let htmlOutput = "";
             const lowerQ = q.toLowerCase();
 
-            // 1. Check matching sites from Doodle's own index first
+            // 1. Doodle Index Matches (Top Priority)
             if (typeof topPages !== "undefined") {
                 const indexMatches = topPages.filter(site =>
                     site.name.toLowerCase().includes(lowerQ) ||
@@ -76,21 +66,22 @@
                     site.cat.toLowerCase().includes(lowerQ)
                 );
 
-                indexMatches.slice(0, 3).forEach(site => {
+                indexMatches.slice(0, 5).forEach(site => {
                     htmlOutput += `
                         <div class="result-card">
-                            <a href="${site.url}" target="_blank" class="result-title">${site.name} — Official Site</a>
+                            <a href="${site.url}" target="_blank" class="result-title">${site.name}</a>
                             <div class="result-url">${site.url} &bull; Doodle Index (${site.cat})</div>
-                            <p class="result-snippet">Verified top destination in the Doodle Web Index under ${site.cat}.</p>
+                            <p class="result-snippet">Indexed site in the Doodle Directory under ${site.cat}.</p>
                         </div>
                     `;
                 });
             }
 
-            // 2. Fetch live results from DuckDuckGo Instant Answer API
+            // 2. Live Web Instant Answers (DuckDuckGo Open API)
             try {
-                const ddgUrl = "https://duckduckgo.com" + encodeURIComponent(q) + "&format=json&no_html=1&skip_disambig=1";
-                const ddgRes = await fetch(ddgUrl);
+                const ddgHost = "https://duckduckgo.com";
+                const ddgEndpoint = `https://${ddgHost}/?q=${encodeURIComponent(q)}&format=json&no_html=1&skip_disambig=1`;
+                const ddgRes = await fetch(ddgEndpoint);
                 const ddgData = await ddgRes.json();
 
                 if (ddgData.AbstractText && ddgData.AbstractURL) {
@@ -119,16 +110,17 @@
                 }
             } catch (e) {}
 
-            // 3. Fetch live web articles from Wikipedia OpenSearch API
+            // 3. Live Web Pages & Articles (Wikipedia Open API)
             try {
-                const wikiUrl = "https://wikipedia.org" + encodeURIComponent(q) + "&srlimit=10&format=json&origin=*";
-                const wikiRes = await fetch(wikiUrl);
+                const wikiHost = "en.wikipedia.org";
+                const wikiEndpoint = `https://${wikiHost}/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=12&format=json&origin=*`;
+                const wikiRes = await fetch(wikiEndpoint);
                 const wikiData = await wikiRes.json();
 
                 if (wikiData && wikiData.query && wikiData.query.search) {
                     wikiData.query.search.forEach(item => {
                         const pageSlug = encodeURIComponent(item.title.replace(/ /g, "_"));
-                        const pageUrl = "https://wikipedia.org" + pageSlug;
+                        const pageUrl = `https://${wikiHost}/wiki/${pageSlug}`;
                         htmlOutput += `
                             <div class="result-card">
                                 <a href="${pageUrl}" target="_blank" class="result-title">${item.title}</a>
@@ -145,7 +137,7 @@
             if (htmlOutput) {
                 resultsList.innerHTML = htmlOutput;
             } else {
-                resultsList.innerHTML = `<p class="no-results">No instant summaries found for "${q}". Use the full web search links above.</p>`;
+                resultsList.innerHTML = `<p class="no-results">No web pages matched "${q}". Try a broader keyword or browse the <a href="webindex.html">Web Index</a>.</p>`;
             }
         }
     </script>
