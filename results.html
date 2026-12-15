@@ -48,17 +48,12 @@
         input.value = query;
         document.title = query ? `${query} - Doodle Search` : "Doodle Search";
 
+        let htmlOutput = "";
+
         if (query) {
-            runWebSearch(query);
-        } else {
-            statusEl.textContent = "Type something in the search box above.";
-        }
+            const lowerQ = query.toLowerCase();
 
-        async function runWebSearch(q) {
-            let htmlOutput = "";
-            const lowerQ = q.toLowerCase();
-
-            // 1. Doodle Index Matches (Top Priority)
+            // 1. Doodle Index Matches
             if (typeof topPages !== "undefined") {
                 const indexMatches = topPages.filter(site =>
                     site.name.toLowerCase().includes(lowerQ) ||
@@ -77,50 +72,12 @@
                 });
             }
 
-            // 2. Live Web Instant Answers (DuckDuckGo Open API)
-            try {
-                const ddgHost = "https://duckduckgo.com";
-                const ddgEndpoint = `https://${ddgHost}/?q=${encodeURIComponent(q)}&format=json&no_html=1&skip_disambig=1`;
-                const ddgRes = await fetch(ddgEndpoint);
-                const ddgData = await ddgRes.json();
-
-                if (ddgData.AbstractText && ddgData.AbstractURL) {
-                    htmlOutput += `
-                        <div class="result-card">
-                            <a href="${ddgData.AbstractURL}" target="_blank" class="result-title">${ddgData.Heading || q}</a>
-                            <div class="result-url">${ddgData.AbstractURL}</div>
-                            <p class="result-snippet">${ddgData.AbstractText}</p>
-                        </div>
-                    `;
-                }
-
-                if (ddgData.RelatedTopics) {
-                    ddgData.RelatedTopics.slice(0, 5).forEach(topic => {
-                        if (topic.Text && topic.FirstURL) {
-                            const title = topic.Text.split(" - ")[0];
-                            htmlOutput += `
-                                <div class="result-card">
-                                    <a href="${topic.FirstURL}" target="_blank" class="result-title">${title}</a>
-                                    <div class="result-url">${topic.FirstURL}</div>
-                                    <p class="result-snippet">${topic.Text}</p>
-                                </div>
-                            `;
-                        }
-                    });
-                }
-            } catch (e) {}
-
-            // 3. Live Web Pages & Articles (Wikipedia Open API)
-            try {
-                const wikiHost = "en.wikipedia.org";
-                const wikiEndpoint = `https://${wikiHost}/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=12&format=json&origin=*`;
-                const wikiRes = await fetch(wikiEndpoint);
-                const wikiData = await wikiRes.json();
-
-                if (wikiData && wikiData.query && wikiData.query.search) {
-                    wikiData.query.search.forEach(item => {
-                        const pageSlug = encodeURIComponent(item.title.replace(/ /g, "_"));
-                        const pageUrl = `https://${wikiHost}/wiki/${pageSlug}`;
+            // 2. JSONP Script Request (Bypasses CORS completely on GitHub Pages)
+            window.handleWikiResults = function(data) {
+                if (data && data.query && data.query.search) {
+                    data.query.search.forEach(item => {
+                        const slug = encodeURIComponent(item.title.replace(/ /g, "_"));
+                        const pageUrl = "https://wikipedia.org" + slug;
                         htmlOutput += `
                             <div class="result-card">
                                 <a href="${pageUrl}" target="_blank" class="result-title">${item.title}</a>
@@ -130,16 +87,18 @@
                         `;
                     });
                 }
-            } catch (e) {}
 
-            statusEl.textContent = `Results for "${q}"`;
+                statusEl.textContent = `Results for "${query}"`;
+                resultsList.innerHTML = htmlOutput || `<p class="no-results">No web pages matched "${query}".</p>`;
+            };
 
-            if (htmlOutput) {
-                resultsList.innerHTML = htmlOutput;
-            } else {
-                resultsList.innerHTML = `<p class="no-results">No web pages matched "${q}". Try a broader keyword or browse the <a href="webindex.html">Web Index</a>.</p>`;
-            }
+            const script = document.createElement("script");
+            script.src = "https://wikipedia.org" + encodeURIComponent(query) + "&srlimit=15&format=json&callback=handleWikiResults";
+            document.body.appendChild(script);
+        } else {
+            statusEl.textContent = "Type something in the search box above.";
         }
     </script>
 </body>
 </html>
+
