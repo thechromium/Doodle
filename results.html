@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doodle Search Results</title>
+    <title>Doodle Web Search</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,7 +22,7 @@
     <div class="results-container">
         <div class="index-header">
             <h2 id="searchStatus">Searching the World Wide Web...</h2>
-            <span class="index-count" id="searchEngineTag">Doodle Web Crawler</span>
+            <span class="index-count">No API Key Required</span>
         </div>
 
         <div id="externalSearchLinks" class="external-bar"></div>
@@ -52,46 +52,74 @@
         if (query) {
             const encoded = encodeURIComponent(query);
             externalBar.innerHTML = `
-                <span>Search across other engines:</span>
+                <span>Search full web on:</span>
                 <a href="https://duckduckgo.com{encoded}" target="_blank">DuckDuckGo</a>
                 <a href="https://google.com{encoded}" target="_blank">Google</a>
                 <a href="https://bing.com{encoded}" target="_blank">Bing</a>
-                <a href="https://wikipedia.org{encoded}" target="_blank">Wikipedia</a>
+                <a href="https://brave.com{encoded}" target="_blank">Brave</a>
             `;
-
-            fetchWebResults(query);
+            runFreeWebSearch(query);
         } else {
-            statusEl.textContent = "Enter a search query above.";
+            statusEl.textContent = "Type something in the search box above.";
         }
 
-        async function fetchWebResults(q) {
+        async function runFreeWebSearch(q) {
+            let htmlOutput = "";
+
             try {
-                // Pulls live web articles and summaries from Wikipedia's open search API
-                const url = `https://wikipedia.org{encodeURIComponent(q)}&srlimit=15&format=json&origin=*`;
-                const res = await fetch(url);
-                const data = await res.json();
-                const items = data.query.search;
+                // 1. DuckDuckGo Free Open API (No API Key)
+                const ddgRes = await fetch(`https://duckduckgo.com{encodeURIComponent(q)}&format=json&no_html=1&skip_disambig=1`);
+                const ddgData = await ddgRes.json();
 
-                statusEl.textContent = `Web results for "${q}"`;
-
-                if (items.length === 0) {
-                    resultsList.innerHTML = `<p class="no-results">No instant web articles matched "${q}". Try the full web engine links above.</p>`;
-                    return;
+                if (ddgData.AbstractText && ddgData.AbstractURL) {
+                    htmlOutput += `
+                        <div class="result-card">
+                            <a href="${ddgData.AbstractURL}" target="_blank" class="result-title">${ddgData.Heading || q}</a>
+                            <div class="result-url">${ddgData.AbstractURL}</div>
+                            <p class="result-snippet">${ddgData.AbstractText}</p>
+                        </div>
+                    `;
                 }
 
-                resultsList.innerHTML = items.map(item => {
+                if (ddgData.RelatedTopics && ddgData.RelatedTopics.length > 0) {
+                    ddgData.RelatedTopics.slice(0, 6).forEach(topic => {
+                        if (topic.Text && topic.FirstURL) {
+                            const title = topic.Text.split(" - ")[0];
+                            htmlOutput += `
+                                <div class="result-card">
+                                    <a href="${topic.FirstURL}" target="_blank" class="result-title">${title}</a>
+                                    <div class="result-url">${topic.FirstURL}</div>
+                                    <p class="result-snippet">${topic.Text}</p>
+                                </div>
+                            `;
+                        }
+                    });
+                }
+            } catch (e) {}
+
+            try {
+                // 2. Wikipedia Free Open Search API (No API Key)
+                const wikiRes = await fetch(`https://wikipedia.org{encodeURIComponent(q)}&srlimit=10&format=json&origin=*`);
+                const wikiData = await wikiRes.json();
+
+                wikiData.query.search.forEach(item => {
                     const pageUrl = `https://wikipedia.org{encodeURIComponent(item.title.replace(/ /g, "_"))}`;
-                    return `
+                    htmlOutput += `
                         <div class="result-card">
                             <a href="${pageUrl}" target="_blank" class="result-title">${item.title}</a>
                             <div class="result-url">${pageUrl}</div>
                             <p class="result-snippet">${item.snippet}...</p>
                         </div>
                     `;
-                }).join("");
-            } catch (err) {
-                statusEl.textContent = `Results for "${q}"`;
-                resultsList.innerHTML = `<p class="no-results">Could not reach live crawler API. Use the direct web engine links above.</p>`;
+                });
+            } catch (e) {}
+
+            statusEl.textContent = `Web results for "${q}"`;
+
+            if (htmlOutput) {
+                resultsList.innerHTML = htmlOutput;
+            } else {
+                resultsList.innerHTML = `<p class="no-results">No instant summaries found for "${q}". Click any of the web search links above to view full results.</p>`;
             }
         }
     </script>
