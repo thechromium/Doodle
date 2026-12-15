@@ -35,8 +35,9 @@ body {
 
 .search-box {
     width: 100%;
-    margin-bottom: 10px;
-    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .search-input {
@@ -44,13 +45,12 @@ body {
     max-width: 460px;
     padding: 4px 6px;
     font-size: 16px;
-    font-family: Arial, sans-serif;
     border: 1px solid #7f9db9;
     border-top-color: #555555;
     border-left-color: #555555;
-    border-radius: 0;
     background: #ffffff;
     outline: none;
+    margin-bottom: 10px;
 }
 
 .search-input:focus {
@@ -72,10 +72,8 @@ body {
     border: 1px solid #888888;
     border-top-color: #cccccc;
     border-left-color: #cccccc;
-    border-radius: 0;
     color: #000000;
     font-size: 13px;
-    font-weight: normal;
     padding: 3px 12px;
     cursor: pointer;
 }
@@ -86,14 +84,7 @@ body {
     background-image: linear-gradient(to bottom, #ffffff, #dcdcdc);
 }
 
-.btn:active,
-.btn-primary:active {
-    background: #dcdcdc;
-    border-top-color: #555555;
-    border-left-color: #555555;
-}
-
-/* Top Bar for webindex.html */
+/* Top Navigation Bar */
 .top-nav {
     width: 100%;
     max-width: 960px;
@@ -113,22 +104,32 @@ body {
 
 .nav-search {
     flex: 1;
-    max-width: 420px;
+    max-width: 460px;
+}
+
+.inline-form {
+    display: flex;
+    gap: 6px;
+}
+
+.inline-form .search-input {
+    margin-bottom: 0;
 }
 
 .small-input {
     padding: 3px 6px;
     font-size: 14px;
+    margin-bottom: 0;
 }
 
-/* Classic Google Directory / Index Box */
-.index-container {
+/* Directory & Results Boxes */
+.index-container,
+.results-container {
     width: 100%;
     max-width: 960px;
     background: #ffffff;
     border: 1px solid #3366cc;
-    border-radius: 0;
-    padding: 0;
+    margin-bottom: 24px;
 }
 
 .index-header {
@@ -145,7 +146,12 @@ body {
 .index-header h2 {
     font-size: 14px;
     font-weight: bold;
-    color: #000000;
+}
+
+.header-link {
+    color: #0000cc;
+    text-decoration: underline;
+    font-size: 12px;
 }
 
 .subtitle {
@@ -154,12 +160,7 @@ body {
     margin-top: 2px;
 }
 
-.index-count {
-    font-size: 12px;
-    color: #000000;
-}
-
-/* Category Bar on webindex.html */
+/* Category Bar */
 .category-bar {
     display: flex;
     flex-wrap: wrap;
@@ -179,10 +180,6 @@ body {
     cursor: pointer;
 }
 
-.cat-pill:hover {
-    color: #cc0000;
-}
-
 .cat-pill.active {
     background-color: #3366cc;
     color: #ffffff;
@@ -190,7 +187,7 @@ body {
     font-weight: bold;
 }
 
-/* 4-Column Directory Grid */
+/* 4-Column Grid */
 .index-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
@@ -217,7 +214,7 @@ body {
 .rank {
     font-size: 12px;
     color: #666666;
-    min-width: 28px;
+    min-width: 34px;
 }
 
 .site-info {
@@ -237,6 +234,110 @@ body {
 .site-category {
     font-size: 11px;
     color: #008000;
+}
+
+/* Pagination Bar */
+.pagination-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px;
+    border-top: 1px solid #cccccc;
+    background-color: #f9f9f9;
+}
+
+.page-btn {
+    padding: 3px 8px;
+    border: 1px solid #888888;
+    background: #f0f0f0;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.page-btn.active {
+    background: #3366cc;
+    color: #ffffff;
+    border-color: #3366cc;
+    font-weight: bold;
+}
+
+/* Web Search Results Styling */
+.external-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 6px 12px 10px 12px;
+    border-bottom: 1px solid #cccccc;
+    font-size: 12px;
+}
+
+.external-bar a {
+    color: #0000cc;
+    text-decoration: underline;
+}
+
+.results-list {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.result-card {
+    max-width: 680px;
+}
+
+.result-title {
+    font-size: 16px;
+    color: #0000cc;
+    text-decoration: underline;
+}
+
+.result-url {
+    font-size: 12px;
+    color: #008000;
+    margin: 2px 0;
+}
+
+.result-snippet {
+    font-size: 13px;
+    color: #222222;
+    line-height: 1.4;
+}
+
+.searchmatch {
+    font-weight: bold;
+}
+
+/* Normal Modern Footer */
+.site-footer {
+    margin-top: auto;
+    padding: 20px 10px 10px 10px;
+    text-align: center;
+    color: #5f6368;
+    font-size: 12px;
+    width: 100%;
+    max-width: 960px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.footer-links a {
+    color: #5f6368;
+    text-decoration: none;
+}
+
+.footer-links a:hover {
+    text-decoration: underline;
+    color: #202124;
 }
 
 .no-results {
