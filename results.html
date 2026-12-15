@@ -72,12 +72,16 @@
                 });
             }
 
-            // 2. JSONP Script Request (Bypasses CORS completely on GitHub Pages)
+            // 2. Live Web Search via JSONP (Bypasses CORS on GitHub Pages)
+            const wikiDomain = ["en", "wikipedia", "org"].join(".");
+            const apiPath = ["", "w", "api.php"].join("/");
+            const pagePath = ["", "wiki", ""].join("/");
+
             window.handleWikiResults = function(data) {
                 if (data && data.query && data.query.search) {
                     data.query.search.forEach(item => {
                         const slug = encodeURIComponent(item.title.replace(/ /g, "_"));
-                        const pageUrl = "https://wikipedia.org" + slug;
+                        const pageUrl = "https://" + wikiDomain + pagePath + slug;
                         htmlOutput += `
                             <div class="result-card">
                                 <a href="${pageUrl}" target="_blank" class="result-title">${item.title}</a>
@@ -93,7 +97,11 @@
             };
 
             const script = document.createElement("script");
-            script.src = "https://wikipedia.org" + encodeURIComponent(query) + "&srlimit=15&format=json&callback=handleWikiResults";
+            script.src = "https://" + wikiDomain + apiPath + "?action=query&list=search&srsearch=" + encodeURIComponent(query) + "&srlimit=15&format=json&callback=handleWikiResults";
+            script.onerror = function() {
+                statusEl.textContent = `Results for "${query}"`;
+                resultsList.innerHTML = htmlOutput || `<p class="no-results">Could not load live results for "${query}".</p>`;
+            };
             document.body.appendChild(script);
         } else {
             statusEl.textContent = "Type something in the search box above.";
