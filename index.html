@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doodle - Search & Web Index</title>
+    <title>Doodle - Web Search & Index</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,24 +11,32 @@
     <div class="search-container">
         <img src="doodle.png" alt="Doodle Logo" class="logo">
         
-        <div class="search-box">
-            <input type="text" id="searchInput" class="search-input" placeholder="Search Doodle or filter top 100 pages..." onkeyup="filterIndex()">
-        </div>
-
-        <div class="button-group">
-            <button class="btn btn-primary" onclick="performSearch()">Search</button>
-            <a href="webindex.html" class="btn">Web Index</a>
-        </div>
+        <form class="search-box" action="results.html" method="GET">
+            <input type="text" name="q" id="searchInput" class="search-input" placeholder="Search the World Wide Web..." required>
+            <div class="button-group">
+                <button type="submit" class="btn btn-primary">Search</button>
+                <a href="webindex.html" class="btn">Web Index</a>
+            </div>
+        </form>
     </div>
 
     <div class="index-container">
         <div class="index-header">
             <h2>Doodle Web Index — Top 100 Pages</h2>
-            <span class="index-count" id="resultCount">Showing 100 sites</span>
+            <a href="webindex.html" class="header-link">View Full 1,000-Site Index &raquo;</a>
         </div>
         
         <div class="index-grid" id="indexGrid"></div>
     </div>
+
+    <footer class="site-footer">
+        <div class="footer-links">
+            <a href="index.html">Search</a>
+            <span>&bull;</span>
+            <a href="webindex.html">Web Index (1,000 Sites)</a>
+        </div>
+        <p class="copyright">&copy; 2026 Doodle. Built by the Doodle Team.</p>
+    </footer>
 
     <script src="index-data.js"></script>
 </body>
