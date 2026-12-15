@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doodle Search Results</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="top-nav">
+        <a href="index.html" class="nav-brand">
+            <img src="doodle.png" alt="Doodle" class="mini-logo">
+        </a>
+        <form class="nav-search inline-form" action="results.html" method="GET">
+            <input type="text" name="q" id="resultsSearchInput" class="search-input small-input" placeholder="Search the World Wide Web..." required>
+            <button type="submit" class="btn">Search</button>
+        </form>
+        <a href="webindex.html" class="btn">Web Index</a>
+    </div>
+
+    <div class="results-container">
+        <div class="index-header">
+            <h2 id="searchStatus">Searching the World Wide Web...</h2>
+            <span class="index-count" id="searchEngineTag">Doodle Web Crawler</span>
+        </div>
+
+        <div id="externalSearchLinks" class="external-bar"></div>
+        <div id="webResultsList" class="results-list"></div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-links">
+            <a href="index.html">Search</a>
+            <span>&bull;</span>
+            <a href="webindex.html">Web Index</a>
+        </div>
+        <p class="copyright">&copy; 2026 Doodle. Built by the Doodle Team.</p>
+    </footer>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const query = params.get("q") || "";
+        const input = document.getElementById("resultsSearchInput");
+        const statusEl = document.getElementById("searchStatus");
+        const resultsList = document.getElementById("webResultsList");
+        const externalBar = document.getElementById("externalSearchLinks");
+
+        input.value = query;
+        document.title = query ? `${query} - Doodle Search` : "Doodle Search";
+
+        if (query) {
+            const encoded = encodeURIComponent(query);
+            externalBar.innerHTML = `
+                <span>Search across other engines:</span>
+                <a href="https://duckduckgo.com{encoded}" target="_blank">DuckDuckGo</a>
+                <a href="https://google.com{encoded}" target="_blank">Google</a>
+                <a href="https://bing.com{encoded}" target="_blank">Bing</a>
+                <a href="https://wikipedia.org{encoded}" target="_blank">Wikipedia</a>
+            `;
+
+            fetchWebResults(query);
+        } else {
+            statusEl.textContent = "Enter a search query above.";
+        }
+
+        async function fetchWebResults(q) {
+            try {
+                // Pulls live web articles and summaries from Wikipedia's open search API
+                const url = `https://wikipedia.org{encodeURIComponent(q)}&srlimit=15&format=json&origin=*`;
+                const res = await fetch(url);
+                const data = await res.json();
+                const items = data.query.search;
+
+                statusEl.textContent = `Web results for "${q}"`;
+
+                if (items.length === 0) {
+                    resultsList.innerHTML = `<p class="no-results">No instant web articles matched "${q}". Try the full web engine links above.</p>`;
+                    return;
+                }
+
+                resultsList.innerHTML = items.map(item => {
+                    const pageUrl = `https://wikipedia.org{encodeURIComponent(item.title.replace(/ /g, "_"))}`;
+                    return `
+                        <div class="result-card">
+                            <a href="${pageUrl}" target="_blank" class="result-title">${item.title}</a>
+                            <div class="result-url">${pageUrl}</div>
+                            <p class="result-snippet">${item.snippet}...</p>
+                        </div>
+                    `;
+                }).join("");
+            } catch (err) {
+                statusEl.textContent = `Results for "${q}"`;
+                resultsList.innerHTML = `<p class="no-results">Could not reach live crawler API. Use the direct web engine links above.</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
