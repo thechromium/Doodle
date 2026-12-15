@@ -140,7 +140,7 @@ const topPages = [
     { name: "HackerRank", url: "https://hackerrank.com", cat: "Programming" },
     { name: "Exercism", url: "https://exercism.org", cat: "Programming" },
     { name: "Rust-lang.org", url: "https://rust-lang.org", cat: "Programming" },
-    { name: "Go.dev", url: "https://go.dev", cat: "Programming" },
+{ name: "Go.dev", url: "https://go.dev", cat: "Programming" },
 { name: "PHP.net", url: "https://php.net", cat: "Programming" },
 { name: "Ruby-lang.org", url: "https://ruby-lang.org", cat: "Programming" },
 { name: "Lua.org", url: "https://lua.org", cat: "Programming" },
@@ -165,11 +165,11 @@ const topPages = [
 { name: "RetroAchievements", url: "https://retroachievements.org", cat: "Gaming" },
 { name: "The Cutting Room Floor", url: "https://tcrf.net", cat: "Gaming" },
 { name: "Vimm's Lair", url: "https://vimm.net", cat: "Archive" },
-{ name: "Myrient", url: "erista.me", cat: "Archive" },
+{ name: "Myrient", url: "https://erista.me", cat: "Archive" },
 { name: "WinWorld", url: "https://winworldpc.com", cat: "Archive" },
 { name: "OldVersion.com", url: "https://oldversion.com", cat: "Archive" },
 { name: "Wiby", url: "https://wiby.me", cat: "Indie Web" },
-{ name: "Marginalia Search", url: "marginalia.nu", cat: "Indie Web" },
+{ name: "Marginalia Search", url: "https://marginalia.nu", cat: "Indie Web" },
 { name: "Nekoweb", url: "https://nekoweb.org", cat: "Indie Web" },
 { name: "Sadgrl.online", url: "https://sadgrl.online", cat: "Indie Web" },
 { name: "GifCities", url: "https://gifcities.org", cat: "Archive" },
@@ -219,7 +219,6 @@ let currentFilteredList = [...topPages];
 function renderPages() {
 if (!grid) return;
 grid.innerHTML = "";
-// Homepage shows only Top 100; webindex.html shows paginated results
 const listToDisplay = isFullIndexPage
 ? currentFilteredList.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
 : topPages.slice(0, 100);
@@ -298,7 +297,6 @@ return matchesCat && matchesQuery;
 });
 renderPages();
 }
-// Build category filter buttons on webindex.html
 if (categoryBar) {
 const categories = ["All", ...new Set(topPages.map(site => site.cat))];
 categories.forEach(cat => {
