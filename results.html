@@ -22,7 +22,7 @@
     <div class="results-container">
         <div class="index-header">
             <h2 id="searchStatus">Searching the World Wide Web...</h2>
-            <span class="index-count">Doodle Web Search</span>
+            <span class="index-count" id="resultStats">Doodle Multi-Web Crawler</span>
         </div>
 
         <div id="webResultsList" class="results-list"></div>
@@ -43,68 +43,158 @@
         const query = (params.get("q") || "").trim();
         const input = document.getElementById("resultsSearchInput");
         const statusEl = document.getElementById("searchStatus");
+        const statsEl = document.getElementById("resultStats");
         const resultsList = document.getElementById("webResultsList");
 
         input.value = query;
         document.title = query ? `${query} - Doodle Search` : "Doodle Search";
 
-        let htmlOutput = "";
+        let allResults = [];
+
+        function renderAllResults() {
+            statusEl.textContent = `Results for "${query}"`;
+            statsEl.textContent = `${allResults.length} web results found`;
+
+            if (allResults.length === 0) {
+                resultsList.innerHTML = `<p class="no-results">No web pages matched "${query}". Try a different keyword or browse the <a href="webindex.html">Web Index</a>.</p>`;
+                return;
+            }
+
+            resultsList.innerHTML = allResults.map(item => `
+                <div class="result-card">
+                    <a href="${item.url}" target="_blank" class="result-title">${item.title}</a>
+                    <div class="result-url">${item.url} &bull; <strong>${item.source}</strong></div>
+                    <p class="result-snippet">${item.snippet}</p>
+                </div>
+            `).join("");
+        }
 
         if (query) {
-            const lowerQ = query.toLowerCase();
+            runMultiWebSearch(query);
+        } else {
+            statusEl.textContent = "Type something in the search box above.";
+        }
 
-            // 1. Doodle Index Matches
+        async function runMultiWebSearch(q) {
+            const lowerQ = q.toLowerCase();
+
+            // 1. Doodle Local Index Matches
             if (typeof topPages !== "undefined") {
-                const indexMatches = topPages.filter(site =>
+                topPages.filter(site =>
                     site.name.toLowerCase().includes(lowerQ) ||
                     site.url.toLowerCase().includes(lowerQ) ||
                     site.cat.toLowerCase().includes(lowerQ)
-                );
-
-                indexMatches.slice(0, 5).forEach(site => {
-                    htmlOutput += `
-                        <div class="result-card">
-                            <a href="${site.url}" target="_blank" class="result-title">${site.name}</a>
-                            <div class="result-url">${site.url} &bull; Doodle Index (${site.cat})</div>
-                            <p class="result-snippet">Indexed site in the Doodle Directory under ${site.cat}.</p>
-                        </div>
-                    `;
+                ).slice(0, 4).forEach(site => {
+                    allResults.push({
+                        title: site.name,
+                        url: site.url,
+                        source: "Doodle Index (" + site.cat + ")",
+                        snippet: "Verified top site in the Doodle Web Directory."
+                    });
                 });
+                renderAllResults();
             }
 
-            // 2. Live Web Search via JSONP (Bypasses CORS on GitHub Pages)
-            const wikiDomain = ["en", "wikipedia", "org"].join(".");
-            const apiPath = ["", "w", "api.php"].join("/");
-            const pagePath = ["", "wiki", ""].join("/");
-
-            window.handleWikiResults = function(data) {
-                if (data && data.query && data.query.search) {
-                    data.query.search.forEach(item => {
-                        const slug = encodeURIComponent(item.title.replace(/ /g, "_"));
-                        const pageUrl = "https://" + wikiDomain + pagePath + slug;
-                        htmlOutput += `
-                            <div class="result-card">
-                                <a href="${pageUrl}" target="_blank" class="result-title">${item.title}</a>
-                                <div class="result-url">${pageUrl}</div>
-                                <p class="result-snippet">${item.snippet}...</p>
-                            </div>
-                        `;
-                    });
-                }
-
-                statusEl.textContent = `Results for "${query}"`;
-                resultsList.innerHTML = htmlOutput || `<p class="no-results">No web pages matched "${query}".</p>`;
+            // 2. Open Web Search via Marginalia Public API (Full Web Pages, No Key)
+            const fetchMarginalia = async () => {
+                try {
+                    const host = ["api", "marginalia", "nu"].join(".");
+                    const path = ["", "public", "search", encodeURIComponent(q)].join("/");
+                    const res = await fetch("https://" + host + path + "?count=10");
+                    const data = await res.json();
+                    if (data && data.results) {
+                        data.results.forEach(r => {
+                            allResults.push({
+                                title: r.title || r.url,
+                                url: r.url,
+                                source: "World Wide Web",
+                                snippet: r.description || "Web page indexed from the open World Wide Web."
+                            });
+                        });
+                    }
+                } catch (e) {}
             };
 
-            const script = document.createElement("script");
-            script.src = "https://" + wikiDomain + apiPath + "?action=query&list=search&srsearch=" + encodeURIComponent(query) + "&srlimit=15&format=json&callback=handleWikiResults";
-            script.onerror = function() {
-                statusEl.textContent = `Results for "${query}"`;
-                resultsList.innerHTML = htmlOutput || `<p class="no-results">Could not load live results for "${query}".</p>`;
+            // 3. Reddit Public Web Discussions (No Key)
+            const fetchReddit = async () => {
+                try {
+                    const host = ["www", "reddit", "com"].join(".");
+                    const path = ["", "search.json"].join("/");
+                    const res = await fetch("https://" + host + path + "?q=" + encodeURIComponent(q) + "&limit=6");
+                    const data = await res.json();
+                    if (data && data.data && data.data.children) {
+                        data.data.children.forEach(post => {
+                            const p = post.data;
+                            allResults.push({
+                                title: p.title,
+                                url: "https://" + host + p.permalink,
+                                source: "Reddit (" + p.subreddit_name_prefixed + ")",
+                                snippet: (p.selftext ? p.selftext.slice(0, 180) + "..." : "Community discussion on " + p.subreddit_name_prefixed)
+                            });
+                        });
+                    }
+                } catch (e) {}
             };
-            document.body.appendChild(script);
-        } else {
-            statusEl.textContent = "Type something in the search box above.";
+
+            // 4. Internet Archive Web & Media Search (No Key)
+            const fetchArchive = async () => {
+                try {
+                    const host = ["archive", "org"].join(".");
+                    const path = ["", "advancedsearch.php"].join("/");
+                    const url = "https://" + host + path + "?q=" + encodeURIComponent(q) + "&fl[]=identifier&fl[]=title&fl[]=description&rows=5&page=1&output=json";
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    if (data && data.response && data.response.docs) {
+                        data.response.docs.forEach(doc => {
+                            const itemUrl = "https://" + host + "/details/" + doc.identifier;
+                            const desc = Array.isArray(doc.description) ? doc.description[0] : (doc.description || "Archived web page or media item.");
+                            allResults.push({
+                                title: doc.title || doc.identifier,
+                                url: itemUrl,
+                                source: "Internet Archive",
+                                snippet: String(desc).slice(0, 180) + "..."
+                            });
+                        });
+                    }
+                } catch (e) {}
+            };
+
+            // 5. Wikipedia JSONP Search (No Key)
+            const fetchWiki = () => new Promise(resolve => {
+                const wikiDomain = ["en", "wikipedia", "org"].join(".");
+                const apiPath = ["", "w", "api.php"].join("/");
+                const pagePath = ["", "wiki", ""].join("/");
+
+                window.handleWikiResults = function(data) {
+                    if (data && data.query && data.query.search) {
+                        data.query.search.slice(0, 6).forEach(item => {
+                            const slug = encodeURIComponent(item.title.replace(/ /g, "_"));
+                            allResults.push({
+                                title: item.title,
+                                url: "https://" + wikiDomain + pagePath + slug,
+                                source: "Wikipedia",
+                                snippet: item.snippet + "..."
+                            });
+                        });
+                    }
+                    resolve();
+                };
+
+                const script = document.createElement("script");
+                script.src = "https://" + wikiDomain + apiPath + "?action=query&list=search&srsearch=" + encodeURIComponent(q) + "&srlimit=6&format=json&callback=handleWikiResults";
+                script.onerror = () => resolve();
+                document.body.appendChild(script);
+            });
+
+            // Run all web sources at once and update the page
+            await Promise.all([
+                fetchMarginalia(),
+                fetchReddit(),
+                fetchArchive(),
+                fetchWiki()
+            ]);
+
+            renderAllResults();
         }
     </script>
 </body>
